@@ -1,0 +1,20 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1795716364300,
+      "tag": "0000_private_contact_submissions",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1795716472523,
+      "tag": "0001_restrict_contact_table_grants",
+      "breakpoints": true
+    }
+  ]
+}

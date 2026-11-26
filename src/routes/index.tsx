@@ -1,7 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useState } from "react";
-import { z } from "zod";
-import { MessageSquare, Users, Lightbulb, Puzzle, Sparkles, FileSpreadsheet, GraduationCap, Presentation, BookOpen, Bot, Mail, Linkedin, Instagram, Github, ArrowRight, User, Menu, X } from "lucide-react";
+import { useEffect, useState } from "react";
+import { useServerFn } from '@tanstack/react-start';
+import { Button } from '@/components/ui/button';
+import { contactSchema } from '@/lib/contact-schema';
+import { submitContact } from '@/lib/contact.functions';
+import { MessageSquare, Users, Lightbulb, Puzzle, Sparkles, FileSpreadsheet, GraduationCap, Presentation, BookOpen, Bot, ArrowRight, Menu, X } from "lucide-react";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -33,23 +36,10 @@ const projects = [
   { icon: Bot, tag: "AI Work", title: "AI Content Creation", text: "Explored generative AI tools to create written and visual content efficiently." },
 ];
 const education = [
-  { years: "2026 — Present", title: "Undergraduate Degree", place: "JECRC University ", text: "Currently pursuing my degree with focus on business and technology." },
+  { years: "2026 — Present", title: "BBA New Age Digital Marketing", place: "JECRC University", text: "Currently pursuing a Bachelor of Business Administration in New Age Digital Marketing." },
   { years: "2025— 2026", title: "Senior Secondary (Class XII)", place: "MODERN SCHOOL", text: "Completed higher secondary education." },
   { years: "2023 — 2024", title: "Secondary (Class X)", place: "MODERN SCHOOL", text: "Completed secondary education." },
 ];
-const socials = [
-  { icon: Linkedin, label: "LinkedIn", href: "https://linkedin.com" },
-  { icon: Instagram, label: "Instagram", href: "https://instagram.com" },
-  { icon: Github, label: "GitHub", href: "https://github.com" },
-  { icon: Mail, label: "Email", href: "mailto:samdish@example.com" },
-];
-
-const schema = z.object({
-  name: z.string().trim().min(1, "Please enter your name").max(100),
-  email: z.string().trim().email("Please enter a valid email").max(255),
-  message: z.string().trim().min(1, "Please enter a message").max(1000),
-});
-
 function Heading({ kicker, title }: { kicker: string; title: string }) {
   return (
     <div className="mb-12 text-center">
@@ -64,11 +54,32 @@ function Index() {
   const [open, setOpen] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [sent, setSent] = useState(false);
+  const [sending, setSending] = useState(false);
+  const [active, setActive] = useState('home');
+  const sendContact = useServerFn(submitContact);
 
-  const submit = (e: React.FormEvent<HTMLFormElement>) => {
+  useEffect(() => {
+    const update = () => {
+      const current = nav.map(n => document.getElementById(n.toLowerCase()))
+        .filter((section): section is HTMLElement => section !== null)
+        .filter(section => section.getBoundingClientRect().top <= 160).at(-1);
+      if (current) setActive(current.id);
+      if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 8) setActive('contact');
+    };
+    const observer = new IntersectionObserver(update, { rootMargin: '-80px 0px -50% 0px', threshold: [0, 1] });
+    nav.forEach(n => { const section = document.getElementById(n.toLowerCase()); if (section) observer.observe(section); });
+    window.addEventListener('scroll', update, { passive: true });
+    update();
+    return () => { observer.disconnect(); window.removeEventListener('scroll', update); };
+  }, []);
+
+  const submit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    const data = Object.fromEntries(new FormData(e.currentTarget));
-    const r = schema.safeParse(data);
+    if (sending) return;
+    const form = e.currentTarget;
+    setSent(false);
+    const data = Object.fromEntries(new FormData(form));
+    const r = contactSchema.safeParse(data);
     if (!r.success) {
       const errs: Record<string, string> = {};
       r.error.issues.forEach((i) => (errs[String(i.path[0])] = i.message));
@@ -76,8 +87,14 @@ function Index() {
       return;
     }
     setErrors({});
-    setSent(true);
-    e.currentTarget.reset();
+    setSending(true);
+    try {
+      await sendContact({ data: r.data });
+      setSent(true);
+      form.reset();
+    } catch {
+      setErrors({ form: 'Your message could not be saved. Please try again.' });
+    } finally { setSending(false); }
   };
 
   return (
@@ -86,35 +103,27 @@ function Index() {
         <div className="mx-auto flex max-w-6xl items-center justify-between px-5 py-4">
           <a href="#home" className="font-display text-xl font-bold">Samdish<span className="text-primary">.</span></a>
           <nav className="hidden gap-7 md:flex">
-            {nav.map((n) => <a key={n} href={`#${n.toLowerCase()}`} className="text-sm font-medium text-muted-foreground transition hover:text-primary">{n}</a>)}
+            {nav.map((n) => <a key={n} href={`#${n.toLowerCase()}`} aria-current={active === n.toLowerCase() ? 'location' : undefined} className={`border-b-2 py-2 text-sm font-medium transition hover:text-primary ${active === n.toLowerCase() ? 'border-primary text-primary' : 'border-transparent text-muted-foreground'}`}>{n}</a>)}
           </nav>
-          <button className="md:hidden" onClick={() => setOpen(!open)} aria-label="Menu">{open ? <X /> : <Menu />}</button>
+          <Button variant="ghost" size="icon" className="h-11 w-11 md:hidden" onClick={() => setOpen(!open)} aria-label="Menu" aria-expanded={open} aria-controls="mobile-navigation">{open ? <X /> : <Menu />}</Button>
         </div>
         {open && (
-          <nav className="flex flex-col gap-1 border-t border-border px-5 py-3 md:hidden">
-            {nav.map((n) => <a key={n} href={`#${n.toLowerCase()}`} onClick={() => setOpen(false)} className="py-2 font-medium">{n}</a>)}
+          <nav id="mobile-navigation" className="flex flex-col gap-1 border-t border-border px-5 py-3 md:hidden">
+            {nav.map((n) => <a key={n} href={`#${n.toLowerCase()}`} onClick={() => setOpen(false)} aria-current={active === n.toLowerCase() ? 'location' : undefined} className={`min-h-11 rounded-md px-3 py-3 font-medium ${active === n.toLowerCase() ? 'bg-accent text-primary' : 'text-foreground'}`}>{n}</a>)}
           </nav>
         )}
       </header>
 
-      <section id="home" className="hero-bg flex min-h-screen items-center pt-20">
-        <div className="mx-auto grid max-w-6xl items-center gap-12 px-5 md:grid-cols-[1.3fr_1fr]">
+      <section id="home" className="border-b border-border pt-32 pb-14 md:pt-40 md:pb-20">
+        <div className="mx-auto w-full max-w-6xl px-5">
           <div className="animate-in fade-in slide-in-from-bottom-6 duration-700">
-            <p className="inline-block rounded-full bg-accent px-4 py-1.5 text-sm font-medium text-accent-foreground">👋 Welcome to my portfolio</p>
-            <h1 className="mt-6 font-display text-5xl font-bold leading-tight md:text-6xl">Hi, I'm <span className="text-primary">Samdish Malhotra</span></h1>
+            <p className="text-sm font-semibold text-primary">JECRC University · BBA New Age Digital Marketing</p>
+            <h1 className="mt-6 font-display text-4xl font-bold leading-tight md:text-6xl">Samdish Malhotra</h1>
             <p className="mt-4 text-lg font-medium text-muted-foreground">Aspiring Professional | Creative Thinker | Lifelong Learner</p>
-            <p className="mt-4 max-w-lg text-muted-foreground">A college student passionate about technology, creativity and business — always eager to learn and grow.</p>
+            <p className="mt-4 max-w-2xl leading-relaxed text-muted-foreground">I'm a BBA New Age Digital Marketing student at JECRC University, interested in technology, creativity and business. I'm seeking work-from-home opportunities.</p>
             <div className="mt-8 flex flex-wrap gap-3">
-              <a href="#projects" className="btn-primary">View My Work <ArrowRight className="h-4 w-4" /></a>
-              <a href="#contact" className="btn-outline">Contact Me</a>
-            </div>
-          </div>
-          <div className="flex justify-center animate-in fade-in zoom-in-95 duration-1000">
-            <div className="float relative">
-              <div className="absolute -inset-4 rounded-full bg-primary/15 blur-2xl" />
-              <div className="relative flex h-64 w-64 items-center justify-center rounded-full border-8 border-background bg-gradient-to-br from-primary to-primary-glow shadow-elegant md:h-80 md:w-80">
-                <User className="h-32 w-32 text-primary-foreground/90" strokeWidth={1.2} />
-              </div>
+              <Button asChild size="lg" className="h-12"><a href="#projects">View My Work <ArrowRight /></a></Button>
+              <Button asChild variant="outline" size="lg" className="h-12"><a href="#contact">Contact Me</a></Button>
             </div>
           </div>
         </div>
@@ -124,7 +133,7 @@ function Index() {
         <div className="mx-auto max-w-3xl px-5 text-center">
           <Heading kicker="Get to know me" title="About Me" />
           <p className="text-lg leading-relaxed text-muted-foreground">
-            I'm Samdish, a college student with a deep curiosity for <strong className="text-foreground">technology</strong>, <strong className="text-foreground">creativity</strong> and <strong className="text-foreground">business</strong>. I love learning new skills, exploring how AI is changing the world, and turning ideas into meaningful work. I'm building a strong foundation for a professional career through academics, projects and teamwork.
+            I'm Samdish Malhotra, studying <strong className="text-foreground">BBA New Age Digital Marketing</strong> at <strong className="text-foreground">JECRC University</strong>. My interests include technology, creativity and business. I'm looking for work-from-home opportunities where I can continue learning and apply what I study.
           </p>
         </div>
       </section>
@@ -187,13 +196,9 @@ function Index() {
           <div className="grid gap-10 md:grid-cols-[1fr_1.4fr]">
             <div>
               <p className="text-muted-foreground">Have a question, opportunity or just want to say hello? I'd love to hear from you.</p>
-              <div className="mt-6 flex flex-wrap gap-3">
-                {socials.map(({ icon: I, label, href }) => (
-                  <a key={label} href={href} target="_blank" rel="noreferrer" aria-label={label} className="flex h-12 w-12 items-center justify-center rounded-full bg-accent text-primary transition hover:-translate-y-1 hover:bg-primary hover:text-primary-foreground"><I className="h-5 w-5" /></a>
-                ))}
-              </div>
             </div>
             <form onSubmit={submit} className="card-lift space-y-4 rounded-2xl bg-card p-6" noValidate>
+              <div hidden aria-hidden="true"><label htmlFor="website">Website</label><input id="website" name="website" tabIndex={-1} autoComplete="off" /></div>
               {(["name", "email", "message"] as const).map((f) => (
                 <div key={f}>
                   <label className="mb-1 block text-sm font-medium capitalize" htmlFor={f}>{f}</label>
@@ -203,8 +208,9 @@ function Index() {
                   {errors[f] && <p className="mt-1 text-xs text-destructive">{errors[f]}</p>}
                 </div>
               ))}
-              <button type="submit" className="btn-primary w-full justify-center">Send Message <ArrowRight className="h-4 w-4" /></button>
-              {sent && <p className="text-center text-sm font-medium text-primary">Thanks! Your message has been sent.</p>}
+              <Button type="submit" disabled={sending} className="h-12 w-full">{sending ? 'Saving…' : 'Send Message'} <ArrowRight /></Button>
+              {errors['form'] && <p role="alert" className="text-sm text-destructive">{errors['form']}</p>}
+              {sent && <p role="status" className="text-center text-sm font-medium text-primary">Thank you! Your message has been saved for Samdish.</p>}
             </form>
           </div>
         </div>
