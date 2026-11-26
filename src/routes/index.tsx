@@ -33,9 +33,9 @@ const projects = [
   { icon: Bot, tag: "AI Work", title: "AI Content Creation", text: "Explored generative AI tools to create written and visual content efficiently." },
 ];
 const education = [
-  { years: "2024 — Present", title: "Undergraduate Degree", place: "College / University Name", text: "Currently pursuing my degree with focus on business and technology." },
-  { years: "2022 — 2024", title: "Senior Secondary (Class XII)", place: "School Name", text: "Completed higher secondary education." },
-  { years: "2020 — 2022", title: "Secondary (Class X)", place: "School Name", text: "Completed secondary education." },
+  { years: "2026 — Present", title: "Undergraduate Degree", place: "JECRC University ", text: "Currently pursuing my degree with focus on business and technology." },
+  { years: "2025— 2026", title: "Senior Secondary (Class XII)", place: "MODERN SCHOOL", text: "Completed higher secondary education." },
+  { years: "2023 — 2024", title: "Secondary (Class X)", place: "MODERN SCHOOL", text: "Completed secondary education." },
 ];
 const socials = [
   { icon: Linkedin, label: "LinkedIn", href: "https://linkedin.com" },
