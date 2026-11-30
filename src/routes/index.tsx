@@ -9,6 +9,7 @@ import { MessageSquare, Users, Lightbulb, Puzzle, Sparkles, FileSpreadsheet, Gra
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
+      { name: "google-site-verification", content: "edqiOL_kS4Sd1e-AKda0DPDGKfF6899Z_Zw_wG076TE" },
       { title: "Samdish Malhotra — Portfolio" },
       { name: "description", content: "Portfolio of Samdish Malhotra: Aspiring Professional, Creative Thinker, Lifelong Learner." },
       { property: "og:title", content: "Samdish Malhotra — Portfolio" },
