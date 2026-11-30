@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { useServerFn } from '@tanstack/react-start';
 import { Button } from '@/components/ui/button';
+import { PortfolioChat } from '@/components/portfolio-chat';
 import { contactSchema } from '@/lib/contact-schema';
 import { submitContact } from '@/lib/contact.functions';
 import { MessageSquare, Users, Lightbulb, Puzzle, Sparkles, FileSpreadsheet, GraduationCap, Presentation, BookOpen, Bot, ArrowRight, Menu, X } from "lucide-react";
@@ -219,6 +220,7 @@ function Index() {
       </section>
 
       <footer className="border-t border-border py-8 text-center text-sm text-muted-foreground">© 2026 Samdish Malhotra. All rights reserved.</footer>
+      <PortfolioChat />
     </div>
   );
 }

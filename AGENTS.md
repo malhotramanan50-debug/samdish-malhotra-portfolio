@@ -32,3 +32,4 @@ use the editor.
 - Keep portfolio navigation as same-page anchors with an IntersectionObserver for the active section, because this is one continuous portfolio.
 - Validate contact messages with the shared schema and insert only through the public server function; keep submissions inaccessible to visitors to protect sender details.
 - Every route declares staticData.sitemap; /sitemap.xml is derived from the router, so new pages need an explicit decision.
+- Embed the supplied hosted chatbot in a lazily mounted iframe and preserve it when minimized, so chat stays isolated from portfolio code and conversations survive reopening.
