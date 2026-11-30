@@ -12,3 +12,5 @@ Allow: /
 
 User-agent: *
 Allow: /
+
+Sitemap: https://samdish-malhotra-portfolio.lovable.app/sitemap.xml

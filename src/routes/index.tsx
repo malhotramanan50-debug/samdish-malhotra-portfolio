@@ -7,6 +7,7 @@ import { submitContact } from '@/lib/contact.functions';
 import { MessageSquare, Users, Lightbulb, Puzzle, Sparkles, FileSpreadsheet, GraduationCap, Presentation, BookOpen, Bot, ArrowRight, Menu, X } from "lucide-react";
 
 export const Route = createFileRoute("/")({
+  staticData: { sitemap: true },
   head: () => ({
     meta: [
       { name: "google-site-verification", content: "edqiOL_kS4Sd1e-AKda0DPDGKfF6899Z_Zw_wG076TE" },
